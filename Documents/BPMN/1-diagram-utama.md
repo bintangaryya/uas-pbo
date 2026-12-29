@@ -27,9 +27,10 @@
 | Pemilik UMKM | `a5` | Call Activity | Jalankan simulator |
 | Pemilik UMKM | `a6` | Call Activity | Ubah pengaturan |
 | Pemilik UMKM | `a7` | Call Activity | Pusat bantuan |
+| Pemilik UMKM | `a8` | Call Activity | Asisten KASANA |
 | Pemilik UMKM | `j` | Exclusive Gateway | Aktivitas selesai |
 | Pemilik UMKM | `g5` | Exclusive Gateway | Lanjut? |
-| Pemilik UMKM | `out` | User Task | Logout / tutup aplikasi |
+| Pemilik UMKM | `out` | User Task | Logout |
 | Pemilik UMKM | `e` | End Event | Selesai |
 
 ## Gateway
@@ -40,7 +41,7 @@
 | `g2` | Valid? | `f5` | `f5`, `f6` |
 | `g3` | Profil ada? | `f7` | `f7`, `f10` |
 | `g4` | Profil siap | — | `f11` |
-| `pick` | Pilih aktivitas | `f13` | `f13`, `f14`, `f15`, `f16`, `f17`, `f18`, `f29` |
+| `pick` | Pilih aktivitas | `f13` | `f13`, `f14`, `f15`, `f16`, `f17`, `f18`, `f29`, `f31` |
 | `j` | Aktivitas selesai | — | `f25` |
 | `g5` | Lanjut? | `f26` | `f26`, `f27` |
 
@@ -74,11 +75,13 @@
 | `f23` | `a5` | `j` |  | — |
 | `f24` | `a6` | `j` |  | — |
 | `f25` | `j` | `g5` |  | — |
-| `f26` | `g5` | `out` | Tidak | default |
-| `f27` | `g5` | `dash` | Ya | lanjut == true |
+| `f26` | `g5` | `g1` | Lanjut | default |
+| `f27` | `g5` | `out` | Keluar | logout == true |
 | `f28` | `out` | `e` |  | — |
 | `f29` | `pick` | `a7` | Bantuan | aktivitas == 'bantuan' |
 | `f30` | `a7` | `j` |  | — |
+| `f31` | `pick` | `a8` | Asisten | aktivitas == 'asisten' |
+| `f32` | `a8` | `j` |  | — |
 
 ## Diagram Mermaid
 
@@ -96,9 +99,10 @@ flowchart LR
     a5["Call Activity: Jalankan simulator"]
     a6["Call Activity: Ubah pengaturan"]
     a7["Call Activity: Pusat bantuan"]
+    a8["Call Activity: Asisten KASANA"]
     j["Exclusive Gateway: Aktivitas selesai"]
     g5["Exclusive Gateway: Lanjut?"]
-    out["User Task: Logout / tutup aplikasi"]
+    out["User Task: Logout"]
     e["End Event: Selesai"]
   end
   subgraph L2["Sistem KASANA"]
@@ -136,11 +140,13 @@ flowchart LR
   a5 --> j
   a6 --> j
   j --> g5
-  g5 -->|Tidak / default| out
-  g5 -->|Ya / lanjut == true| dash
+  g5 -->|Lanjut / default| g1
+  g5 -->|Keluar / logout == true| out
   out --> e
   pick -->|Bantuan / aktivitas == 'bantuan'| a7
   a7 --> j
+  pick -->|Asisten / aktivitas == 'asisten'| a8
+  a8 --> j
 ```
 
 > Kondisi gateway ditulis sebagai ekspresi deskriptif; eksekusi sebenarnya ada di mesin aturan/aplikasi.
@@ -177,7 +183,7 @@ flowchart LR
 
 | Gateway | Nama | Default | Flow Keluar |
 |---|---|---|---|
-| `k` | Aksi? | `f4` | `f4`, `f5`, `f6` |
+| `k` | Aksi? | `f4` | `f4`, `f5`, `f6`, `f17` |
 | `g` | Valid? | `f9` | `f9`, `f10` |
 
 ## Alur
@@ -195,12 +201,13 @@ flowchart LR
 | `f8` | `v` | `g` |  | — |
 | `f9` | `g` | `x` | Tidak | default |
 | `f10` | `g` | `h` | Ya | valid == true |
-| `f11` | `x` | `d` |  | — |
+| `f11` | `x` | `c` |  | — |
 | `f12` | `h` | `i` |  | — |
 | `f13` | `i` | `j` |  | — |
 | `f14` | `j` | `e` |  | — |
 | `f15` | `r` | `h` |  | — |
 | `f16` | `l` | `b` |  | — |
+| `f17` | `k` | `e` | Batal | aksi == 'batal' |
 
 ## Diagram Mermaid
 
@@ -232,11 +239,12 @@ flowchart LR
   k -->|Catat/Edit / default| d
   k -->|Hapus / aksi == 'hapus'| r
   k -->|Cari/Filter / aksi == 'cari_filter'| l
+  k -->|Batal / aksi == 'batal'| e
   d --> v
   v --> g
   g -->|Tidak / default| x
   g -->|Ya / valid == true| h
-  x --> d
+  x --> c
   h --> i
   i --> j
   j --> e
@@ -349,25 +357,26 @@ flowchart LR
 |---|---|---|---|
 | Pemilik UMKM | `s` | Start Event | Mulai |
 | Pemilik UMKM | `a` | User Task | Buka menu Stok |
-| Sistem KASANA | `b` | Service Task | Tampilkan daftar & nilai stok |
+| Sistem KASANA | `b` | Service Task | Tampilkan daftar, nilai stok & pencarian |
 | Pemilik UMKM | `c` | User Task | Pilih aksi stok |
 | Pemilik UMKM | `k` | Exclusive Gateway | Aksi? |
 | Pemilik UMKM | `d` | User Task | Isi data barang |
 | Pemilik UMKM | `m` | User Task | Sesuaikan qty +/- |
 | Pemilik UMKM | `r` | User Task | Hapus item |
+| Pemilik UMKM | `l` | User Task | Cari barang |
 | Sistem KASANA | `v` | Service Task | Validasi input stok |
 | Sistem KASANA | `g` | Exclusive Gateway | Valid? |
 | Sistem KASANA | `x` | Service Task | Tampilkan pesan error |
 | Sistem KASANA | `h` | Service Task | Simpan perubahan stok (localStorage) |
 | Sistem KASANA | `i` | Service Task | Hitung ulang nilai stok & notifikasi |
-| Sistem KASANA | `j` | Service Task | Tampilkan tautan catat pembelian |
+| Sistem KASANA | `j` | Service Task | Tampilkan pesan sukses |
 | Pemilik UMKM | `e` | End Event | Selesai |
 
 ## Gateway
 
 | Gateway | Nama | Default | Flow Keluar |
 |---|---|---|---|
-| `k` | Aksi? | `f4` | `f4`, `f5`, `f6` |
+| `k` | Aksi? | `f4` | `f4`, `f5`, `f6`, `f17`, `f18` |
 | `g` | Valid? | `f9` | `f9`, `f10` |
 
 ## Alur
@@ -385,12 +394,15 @@ flowchart LR
 | `f8` | `v` | `g` |  | — |
 | `f9` | `g` | `x` | Tidak | default |
 | `f10` | `g` | `h` | Ya | valid == true |
-| `f11` | `x` | `d` |  | — |
+| `f11` | `x` | `c` |  | — |
 | `f12` | `m` | `h` |  | — |
 | `f13` | `r` | `h` |  | — |
 | `f14` | `h` | `i` |  | — |
 | `f15` | `i` | `j` |  | — |
 | `f16` | `j` | `e` |  | — |
+| `f17` | `k` | `e` | Batal | aksi == 'batal' |
+| `f18` | `k` | `l` | Cari | aksi == 'cari' |
+| `f19` | `l` | `b` |  | — |
 
 ## Diagram Mermaid
 
@@ -404,16 +416,17 @@ flowchart LR
     d["User Task: Isi data barang"]
     m["User Task: Sesuaikan qty +/-"]
     r["User Task: Hapus item"]
+    l["User Task: Cari barang"]
     e["End Event: Selesai"]
   end
   subgraph L2["Sistem KASANA"]
-    b["Service Task: Tampilkan daftar & nilai stok"]
+    b["Service Task: Tampilkan daftar, nilai stok & pencarian"]
     v["Service Task: Validasi input stok"]
     g["Exclusive Gateway: Valid?"]
     x["Service Task: Tampilkan pesan error"]
     h["Service Task: Simpan perubahan stok (localStorage)"]
     i["Service Task: Hitung ulang nilai stok & notifikasi"]
-    j["Service Task: Tampilkan tautan catat pembelian"]
+    j["Service Task: Tampilkan pesan sukses"]
   end
   s --> a
   a --> b
@@ -422,11 +435,14 @@ flowchart LR
   k -->|Tambah / default| d
   k -->|Sesuaikan / aksi == 'sesuaikan'| m
   k -->|Hapus / aksi == 'hapus'| r
+  k -->|Batal / aksi == 'batal'| e
+  k -->|Cari / aksi == 'cari'| l
+  l --> b
   d --> v
   v --> g
   g -->|Tidak / default| x
   g -->|Ya / valid == true| h
-  x --> d
+  x --> c
   m --> h
   r --> h
   h --> i
@@ -586,7 +602,7 @@ flowchart LR
 - File BPMN: `7-detail-pengaturan.bpmn`
 - Process ID: `Process_Pengaturan`
 - Pool: Detail - Pengaturan (To-Be)
-- Konversi Markdown: 2026-12-28
+- Konversi Markdown: 2026-12-29
 
 ## Lane & Node
 
@@ -594,22 +610,33 @@ flowchart LR
 |---|---|---|---|
 | Pemilik UMKM | `s` | Start Event | Mulai |
 | Pemilik UMKM | `a` | User Task | Buka menu Pengaturan |
-| Sistem KASANA | `b` | Service Task | Tampilkan profil, biaya tetap, tema & data |
-| Pemilik UMKM | `c` | User Task | Ubah pengaturan |
-| Sistem KASANA | `d` | Service Task | Validasi input |
+| Sistem KASANA | `b` | Service Task | Tampilkan profil usaha, tema & data |
+| Pemilik UMKM | `m` | Exclusive Gateway | Pilih aksi pengaturan? |
+| Pemilik UMKM | `c` | User Task | Ubah profil usaha |
+| Sistem KASANA | `d` | Service Task | Validasi input profil |
 | Sistem KASANA | `g` | Exclusive Gateway | Valid? |
 | Sistem KASANA | `x` | Service Task | Tampilkan pesan error |
-| Sistem KASANA | `h` | Service Task | Simpan pengaturan (localStorage) |
-| Sistem KASANA | `i` | Service Task | Terapkan tema & hitung ulang |
-| Pemilik UMKM | `j` | User Task | Pilih aksi data: ekspor / reset |
-| Sistem KASANA | `k` | Service Task | Ekspor / reset data |
+| Sistem KASANA | `h` | Service Task | Simpan profil usaha (localStorage) |
+| Sistem KASANA | `i` | Service Task | Hitung ulang ringkasan & tampilkan pesan sukses |
+| Pemilik UMKM | `t` | User Task | Pilih tema |
+| Sistem KASANA | `ti` | Service Task | Terapkan & simpan tema (localStorage) |
+| Pemilik UMKM | `j` | User Task | Pilih aksi data: ekspor / reset / data contoh / keluar |
+| Pemilik UMKM | `kd` | Exclusive Gateway | Aksi data? |
+| Sistem KASANA | `k1` | Service Task | Ekspor semua transaksi (CSV) |
+| Sistem KASANA | `k2` | Service Task | Reset semua data akun (konfirmasi) |
+| Sistem KASANA | `k3` | Service Task | Muat data contoh (konfirmasi) |
+| Pemilik UMKM | `k4` | User Task | Keluar akun |
+| Pemilik UMKM | `xb` | Exclusive Gateway | Ulangi? |
 | Pemilik UMKM | `e` | End Event | Selesai |
 
 ## Gateway
 
 | Gateway | Nama | Default | Flow Keluar |
 |---|---|---|---|
+| `m` | Pilih aksi pengaturan? | `f23` | `f20`, `f21`, `f22`, `f23` |
 | `g` | Valid? | `f5` | `f5`, `f6` |
+| `xb` | Ulangi? | `f13` | `f12`, `f13` |
+| `kd` | Aksi data? | `f16` | `f14`, `f15`, `f16`, `f18`, `f26` |
 
 ## Alur
 
@@ -617,16 +644,32 @@ flowchart LR
 |---|---|---|---|---|
 | `f0` | `s` | `a` |  | — |
 | `f1` | `a` | `b` |  | — |
-| `f2` | `b` | `c` |  | — |
+| `f2` | `b` | `m` |  | — |
 | `f3` | `c` | `d` |  | — |
 | `f4` | `d` | `g` |  | — |
 | `f5` | `g` | `x` | Tidak | default |
 | `f6` | `g` | `h` | Ya | valid == true |
-| `f7` | `x` | `c` |  | — |
+| `f7` | `x` | `xb` |  | — |
 | `f8` | `h` | `i` |  | — |
-| `f9` | `i` | `j` |  | — |
-| `f10` | `j` | `k` |  | — |
-| `f11` | `k` | `e` |  | — |
+| `f9` | `i` | `m` |  | — |
+| `f10` | `j` | `kd` |  | — |
+| `f11` | `k1` | `e` |  | — |
+| `f12` | `xb` | `c` | Ulangi | ulangi == true |
+| `f13` | `xb` | `e` | Batal | default |
+| `f14` | `kd` | `k1` | Ekspor | aksiData == 'ekspor' |
+| `f15` | `kd` | `k2` | Reset | aksiData == 'reset' |
+| `f16` | `kd` | `e` | Tidak ada aksi | default |
+| `f17` | `k2` | `e` |  | — |
+| `f18` | `kd` | `k3` | Data contoh | aksiData == 'demo' |
+| `f19` | `k3` | `e` |  | — |
+| `f20` | `m` | `c` | Ubah profil | aksi == 'profil' |
+| `f21` | `m` | `t` | Pilih tema | aksi == 'tema' |
+| `f22` | `m` | `j` | Aksi data | aksi == 'data' |
+| `f23` | `m` | `e` | Selesai | default |
+| `f24` | `t` | `ti` |  | — |
+| `f25` | `ti` | `m` |  | — |
+| `f26` | `kd` | `k4` | Keluar | aksiData == 'keluar' |
+| `f27` | `k4` | `e` |  | — |
 
 ## Diagram Mermaid
 
@@ -635,34 +678,60 @@ flowchart LR
   subgraph L1["Pemilik UMKM"]
     s["Start Event: Mulai"]
     a["User Task: Buka menu Pengaturan"]
-    c["User Task: Ubah pengaturan"]
-    j["User Task: Pilih aksi data: ekspor / reset"]
+    m["Exclusive Gateway: Pilih aksi pengaturan?"]
+    c["User Task: Ubah profil usaha"]
+    t["User Task: Pilih tema"]
+    j["User Task: Pilih aksi data: ekspor / reset / data contoh / keluar"]
+    kd["Exclusive Gateway: Aksi data?"]
+    k4["User Task: Keluar akun"]
+    xb["Exclusive Gateway: Ulangi?"]
     e["End Event: Selesai"]
   end
   subgraph L2["Sistem KASANA"]
-    b["Service Task: Tampilkan profil, biaya tetap, tema & data"]
-    d["Service Task: Validasi input"]
+    b["Service Task: Tampilkan profil usaha, tema & data"]
+    d["Service Task: Validasi input profil"]
     g["Exclusive Gateway: Valid?"]
     x["Service Task: Tampilkan pesan error"]
-    h["Service Task: Simpan pengaturan (localStorage)"]
-    i["Service Task: Terapkan tema & hitung ulang"]
-    k["Service Task: Ekspor / reset data"]
+    h["Service Task: Simpan profil usaha (localStorage)"]
+    i["Service Task: Hitung ulang ringkasan & tampilkan pesan sukses"]
+    ti["Service Task: Terapkan & simpan tema (localStorage)"]
+    k1["Service Task: Ekspor semua transaksi (CSV)"]
+    k2["Service Task: Reset semua data akun (konfirmasi)"]
+    k3["Service Task: Muat data contoh (konfirmasi)"]
   end
   s --> a
   a --> b
-  b --> c
+  b --> m
+  m -->|Ubah profil / aksi == 'profil'| c
+  m -->|Pilih tema / aksi == 'tema'| t
+  m -->|Aksi data / aksi == 'data'| j
+  m -->|Selesai / default| e
   c --> d
   d --> g
   g -->|Tidak / default| x
   g -->|Ya / valid == true| h
-  x --> c
+  x --> xb
+  xb -->|Ulangi / ulangi == true| c
+  xb -->|Batal / default| e
   h --> i
-  i --> j
-  j --> k
-  k --> e
+  i --> m
+  t --> ti
+  ti --> m
+  j --> kd
+  kd -->|Ekspor / aksiData == 'ekspor'| k1
+  kd -->|Reset / aksiData == 'reset'| k2
+  kd -->|Data contoh / aksiData == 'demo'| k3
+  kd -->|Keluar / aksiData == 'keluar'| k4
+  kd -->|Tidak ada aksi / default| e
+  k1 --> e
+  k2 --> e
+  k3 --> e
+  k4 --> e
 ```
 
 > Kondisi gateway ditulis sebagai ekspresi deskriptif; eksekusi sebenarnya ada di mesin aturan/aplikasi.
+
+> Reset (`k2`) mengosongkan seluruh state akun (profil, transaksi, stok, tema `light`) dan membuat proses utama mengarah kembali ke onboarding (`g5` → `g1` → `g3` → `wiz`). "Muat data contoh" (`k3`) mengganti state dengan data demo lalu memuat ulang halaman. Keduanya meminta konfirmasi pengguna.
 
 
 # 8-detail-bantuan — Detail - Pusat Bantuan (To-Be)
